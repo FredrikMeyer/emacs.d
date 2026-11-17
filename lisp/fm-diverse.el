@@ -24,6 +24,7 @@
   (nyan-mode))
 
 (use-package jira
+  :defer t
   :ensure t
   :custom
   (jira-base-url "https://nav.atlassian.net/")
@@ -36,7 +37,7 @@
 
   ;; API token for Jira
   ;; See https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/
-  
+
   ;; (Optional) API token for JIRA TEMPO plugin
   ;; See https://apidocs.tempo.io/
   ;; (setq jira-tempo-token "foobar123123")

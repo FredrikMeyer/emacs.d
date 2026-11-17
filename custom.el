@@ -20,8 +20,8 @@
                 orgtbl-aggregate package-utils pandoc-mode pdf-tools peep-dired pfuture phi-search pinentry pkg-info
                 popwin prettier-js prodigy projectile py-autopep8 py-isort python-black python-pytest pyvenv racket-mode
                 rainbow-delimiters ready-player restclient rg rust-mode sbt-mode scala-ts-mode slime smart-hungry-delete
-                smartparens spacemacs-theme system-packages toc-org try undo-tree vertico virtualenvwrapper vterm-toggle
-                web-mode whisper-api yasnippet-snippets))
+                smartparens spacemacs-theme system-packages toc-org try undo-tree vertico virtualenvwrapper
+                visual-fill-column vterm-toggle web-mode whisper-api yasnippet-snippets))
  '(package-vc-selected-packages
    '((org-block-capf :url "https://github.com/xenodium/org-block-capf")
      (agent-shell-dashboard :url "https://github.com/wandersoncferreira/agent-shell-dashboard" :branch "main")))

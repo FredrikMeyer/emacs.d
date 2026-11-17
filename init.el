@@ -33,6 +33,7 @@
 
 (setopt use-package-verbose nil
         use-package-expand-minimally nil
+        ;; use-package-always-defer t
         use-package-compute-statistics t)
 
 (setopt user-full-name "Fredrik Meyer"
@@ -114,6 +115,60 @@
   ;; https://oylenshpeegul.gitlab.io/blog/posts/20230129/
   :hook (after-init . context-menu-mode)
 )
+
+;; Copy an image at point to the system clipboard, available from the
+;; right-click context menu in org-mode buffers.
+(defun fm/org-image-file-at-point (&optional pos)
+  "Return the path of the image file linked at POS (default point), or nil."
+  (save-excursion
+    (goto-char (or pos (point)))
+    (let ((link (org-element-lineage (org-element-context) '(link) t)))
+      (when (and link
+                 (equal (org-element-property :type link) "file")
+                 (string-match-p
+                  (image-file-name-regexp)
+                  (org-element-property :path link)))
+        (expand-file-name (org-element-property :path link))))))
+
+(defun fm/copy-image-file-to-clipboard (file)
+  "Copy image FILE to the system clipboard (macOS)."
+  (interactive "fImage file: ")
+  (let* ((file (expand-file-name file))
+         (ext (downcase (or (file-name-extension file) "")))
+         (tmp (unless (member ext '("png" "apng"))
+                (make-temp-file "org-img" nil ".png"))))
+    (when tmp
+      (unless (zerop (call-process "sips" nil nil nil
+                                   "-s" "format" "png" file "--out" tmp))
+        (delete-file tmp)
+        (user-error "Could not convert %s to PNG" file)))
+    (let ((status (call-process "osascript" nil nil nil "-e"
+                                (format "set the clipboard to (read (POSIX file %S) as «class PNGf»)"
+                                        (or tmp file)))))
+      (when tmp (delete-file tmp))
+      (if (zerop status)
+          (message "Copied %s to clipboard" file)
+        (error "Failed to copy %s to clipboard (osascript exit %s)" file status)))))
+
+(defun fm/context-menu-org-image (menu click)
+  "Add a \"Copy image to clipboard\" entry to MENU if CLICK is on an org image."
+  (when (derived-mode-p 'org-mode)
+    (let* ((pos (if (consp click)
+                    (posn-point (event-end click))
+                  (point)))
+           (path (and pos (fm/org-image-file-at-point pos))))
+      (when path
+        (define-key-after menu [fm-copy-image-clipboard]
+          (list 'menu-item "Copy image to clipboard"
+                (lambda ()
+                  (interactive)
+                  (fm/copy-image-file-to-clipboard path))))))
+    menu))
+
+(add-hook 'org-mode-hook
+          (lambda ()
+            (add-hook 'context-menu-functions
+                      #'fm/context-menu-org-image nil t)))
 
 (use-package calendar
   :ensure nil
@@ -562,7 +617,7 @@
 
 (use-package sqlite-mode
   :defer t
-  :config
+  :init
   ;; from here https://christiantietze.de/posts/2024/01/emacs-sqlite-mode-open-sqlite-files-automatically/
   (defun ct/sqlite-view-file-magically ()
     "Runs `sqlite-mode-open-file' on the file name visited by the
@@ -572,8 +627,8 @@ current buffer, killing it."
       (kill-current-buffer)
       (let ((default-directory (file-name-directory file-name)))
         (sqlite-mode-open-file file-name))))
-
-  (add-to-list 'magic-mode-alist '("SQLite format 3\x00" . ct/sqlite-view-file-magically)))
+  :magic ("SQLite format 3\x00" . ct/sqlite-view-file-magically)
+  )
 
 
 (use-package agent-shell
@@ -588,7 +643,7 @@ current buffer, killing it."
     :hook (agent-shell . agent-shell-completion-mode)
     :config
     (setq agent-shell-github-acp-command
-          '("cplt" "-y" "--agent" "copilot" "--" "--acp" "--stdio"))
+          '("cplt" "-y" "--agent" "copilot" "--" "--acp" "--stdio" "--allow-all"))
     (setopt agent-shell-mcp-servers
         '(((name . "com.jetbrains/intellij")
            (type . "sse")
@@ -1195,6 +1250,7 @@ current buffer, killing it."
   :ensure t)
 
 (use-package copilot
+  :defer 10
   :ensure t
   :custom
   (copilot-idle-delay 1)
@@ -2178,7 +2234,6 @@ when a TS file is opened, and only if a grammar is missing."
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 
 
-;; (use-package fm-swiper)
 ;; (use-package cfn-lint)
 (use-package fm-clojure)
 (use-package fm-python)
