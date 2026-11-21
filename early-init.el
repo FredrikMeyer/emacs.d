@@ -35,3 +35,6 @@
                    ":"))
 
 ;; (setq initial-frame-alist '((top . 0) (left . 0) (width . 177) (height . 53)))
+
+;; temp
+(setenv "SDKROOT" "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk")

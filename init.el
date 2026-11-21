@@ -932,7 +932,7 @@ current buffer, killing it."
     (list :root default-directory))
 
   (defun my/projectile-session-deserialize-magit (record)
-    (when-let ((root (plist-get record :root)))
+    (when-let* ((root (plist-get record :root)))
       (when (file-directory-p root)
         (let ((default-directory root))
           (magit-status-setup-buffer root)))))
@@ -1517,6 +1517,8 @@ when a TS file is opened, and only if a grammar is missing."
 
 (use-package markdown-mode
   :ensure t
+  :bind (:map markdown-mode-map
+              ("C-c C-o" . 'markdown-preview))
   ;;  :ensure-system-package pandoc
   :config
   (setq-default fill-column 120)
@@ -1530,7 +1532,7 @@ when a TS file is opened, and only if a grammar is missing."
                         (file-name-sans-extension file)
                         file))))
   (setq markdown-header-scaling 1)
-  (setq markdown-command
+  (setopt markdown-command
         (concat
          "/opt/homebrew/bin/pandoc"
          " --from=markdown --to=html"
@@ -1562,6 +1564,7 @@ when a TS file is opened, and only if a grammar is missing."
   :ensure nil
   :mode ("\\.md[x]?\\'" . markdown-ts-mode)
   :bind (:map markdown-ts-mode-map
+              ("C-c C-o" . 'markdown-preview)
               ("C-c C-l" . markdown-ts-insert-link))
   :config
   (add-hook 'markdown-ts-mode-hook 'auto-fill-mode nil t)
