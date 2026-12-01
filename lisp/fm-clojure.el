@@ -33,7 +33,8 @@
          (clojure-mode . lsp)
          )
   :bind (:map clojure-mode-map
-              ("<M-return>" . 'clerk-show)))
+              ("<M-return>" . 'clerk-show)
+              ("C-c u" . 'cider-user-ns)))
 
 (use-package flycheck-clj-kondo
   :after clojure-mode)
@@ -51,7 +52,8 @@
 ;; https://github.com/clojure-emacs/cider
 (use-package cider
   :ensure t
-  :bind (:map cider-mode-map ("C-c f" . 'cider-format-buffer))
+  :bind (:map cider-mode-map (("C-c f" . 'cider-format-buffer)
+                              ("C-c u" . 'cider-user-ns)))
   :hook ((cider-mode . eldoc-mode)
          )
   :config
@@ -74,6 +76,8 @@
   ;; Don't prompt and don't save
   (setq cider-save-file-on-load nil)
 
+  (setq cider-repl-require-ns-on-set 't)
+
   (setq cider-injected-nrepl-version "1.5.0")
 
   (defun cider-start-http-server ()
@@ -93,8 +97,8 @@
     (cider-repl-set-ns "user"))
   (define-key clojure-mode-map (kbd "C-c C-v") 'cider-start-http-server)
   (define-key clojure-mode-map (kbd "C-M-r") 'cider-refresh)
-  (define-key clojure-mode-map (kbd "C-c u") 'cider-user-ns)
-  (define-key cider-mode-map (kbd "C-c u") 'cider-user-ns)
+  ;; (define-key clojure-mode-map (kbd "C-c u") 'cider-user-ns)
+  ;; (define-key cider-mode-map (kbd "C-c u") 'cider-user-ns)
 
   (defun run-sketch ()
     (interactive)

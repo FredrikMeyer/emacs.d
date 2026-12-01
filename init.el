@@ -903,8 +903,10 @@ current buffer, killing it."
                ("C-c p" . 'projectile-command-map)))
   :custom
   (projectile-completion-system 'default)
-  (projectile-enable-caching nil)
+  (projectile-enable-caching t)
   (projectile-create-missing-test-files t)
+  (projectile-shell-backend 'ghostel)
+  (projectile-project-search-path '("~/code"))
   :config
   (add-to-list 'projectile-other-file-alist
                '("scala" "scala"))
@@ -1515,10 +1517,26 @@ when a TS file is opened, and only if a grammar is missing."
          )
   )
 
+(defun fm-markdown-preview ()
+  "Preview Markdown with relative links resolved from the source directory."
+  (interactive)
+  (require 'url-util)
+  (let* ((directory (file-name-as-directory (expand-file-name default-directory)))
+         (base-url (concat "file://"
+                           (mapconcat #'url-hexify-string
+                                      (split-string directory "/") "/")))
+         (output (markdown-standalone markdown-output-buffer-name (buffer-name))))
+    (with-current-buffer output
+      (goto-char (point-min))
+      (unless (re-search-forward "<head[^>]*>" nil t)
+        (user-error "Could not find the HTML head in the preview"))
+      (insert "\n<base href=\"" base-url "\">"))
+    (browse-url-of-buffer output)))
+
 (use-package markdown-mode
   :ensure t
   :bind (:map markdown-mode-map
-              ("C-c C-o" . 'markdown-preview))
+              ("C-c C-o" . fm-markdown-preview))
   ;;  :ensure-system-package pandoc
   :config
   (setq-default fill-column 120)
@@ -1564,7 +1582,7 @@ when a TS file is opened, and only if a grammar is missing."
   :ensure nil
   :mode ("\\.md[x]?\\'" . markdown-ts-mode)
   :bind (:map markdown-ts-mode-map
-              ("C-c C-o" . 'markdown-preview)
+              ("C-c C-o" . fm-markdown-preview)
               ("C-c C-l" . markdown-ts-insert-link))
   :config
   (add-hook 'markdown-ts-mode-hook 'auto-fill-mode nil t)

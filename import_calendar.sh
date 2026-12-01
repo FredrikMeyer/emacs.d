@@ -10,6 +10,13 @@ EMACS=/opt/homebrew/bin/emacs
 mkdir -p /tmp/calimport
 cd /tmp/calimport
 
+# Cron doesn't load shell startup files, so pull in secrets (CALENDAR_URL)
+# from ~/.zshrc.local. Disable tracing so the values don't end up in logs.
+set +x
+# shellcheck disable=SC1091
+[ -f ~/.zshrc.local ] && . ~/.zshrc.local
+set -x
+
 # All URLs of calendars that we want to download.
 # The (secret) calendar URL is read from the environment.
 : "${CALENDAR_URL:?Set CALENDAR_URL to the private iCal URL of your calendar}"

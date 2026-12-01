@@ -32,7 +32,7 @@
 ;;          (mapconcat 'identity '("/opt/homebrew/Cellar/gcc/15.1.0"
 ;;                                 "/opt/homebrew/Cellar/libgccjit/15.1.0/lib/gcc/current"
 ;;                                 "/opt/homebrew/Cellar/gcc/15.1.0/lib/gcc/current/gcc/aarch64-apple-darwin24/15")
-                   ":"))
+                   ;; ":"))
 
 ;; (setq initial-frame-alist '((top . 0) (left . 0) (width . 177) (height . 53)))
 
