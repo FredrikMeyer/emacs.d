@@ -78,7 +78,8 @@
 
   (setq cider-repl-require-ns-on-set 't)
 
-  (setq cider-injected-nrepl-version "1.5.0")
+  (setq cider-enable-nrepl-jvmti-agent 't)
+  (setq cider-injected-nrepl-version "1.7.0")
 
   (defun cider-start-http-server ()
     (interactive)
