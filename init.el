@@ -109,7 +109,17 @@
   (add-to-list 'treesit-language-source-alist
                '(tsx "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src"))
   (add-to-list 'treesit-language-source-alist
-               '(javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")))
+               '(javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src"))
+  (add-to-list 'treesit-language-source-alist
+               '(kotlin . ("https://github.com/fwcd/tree-sitter-kotlin"))))
+
+(use-package kotlin-ts-mode
+  :ensure t
+  :mode ("\\.kt\\'" "\\.kts\\'")
+  :init
+  ;; Optional: automatically remap classic kotlin-mode to kotlin-ts-mode
+  (add-to-list 'major-mode-remap-alist '(kotlin-mode . kotlin-ts-mode)))
+
 
 (use-package mouse
   ;; https://oylenshpeegul.gitlab.io/blog/posts/20230129/
@@ -246,7 +256,7 @@
   ;;   exec-path-from-shell-arguments nil)
   :config
   (setopt exec-path-from-shell-arguments '("-l" "-i"))
-  (dolist (var '("GOPATH" "OPENAI_API_KEY" "JIRA_API_TOKEN" "JUNIE_API_TOKEN"))
+  (dolist (var '("GOPATH" "OPENAI_API_KEY" "JIRA_API_TOKEN" "JUNIE_API_TOKEN" "DOCKER_HOST" "TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE"))
     (add-to-list 'exec-path-from-shell-variables var))
   (exec-path-from-shell-initialize)
   ;; (exec-path-from-shell-copy-env "PATH")
@@ -307,6 +317,10 @@
 
 (use-package ob-clojure
   :after org)
+
+(use-package ob-http
+  :ensure t
+  :defer t)
 
 (use-package org-refile
   :after org)
@@ -1645,6 +1659,7 @@ when a TS file is opened, and only if a grammar is missing."
          (rust-mode . lsp)
          (lsp-mode . lsp-completion-mode)
          (kotlin-mode . lsp-deferred)
+         (kotlin-ts-mode . lsp-deferred)
          )
   :bind ((:map lsp-mode-map
                ("M-." . 'lsp-find-definition)))
@@ -2485,6 +2500,10 @@ See URL `http://stylelint.io/'."
 
 ;; https://www.reddit.com/r/emacs/comments/1mdi8vu/a_transient_for_help/
 ;;; A Help Transient on C-S-h
+(use-package transient
+  :ensure nil
+  :demand t)
+
 (transient-define-prefix hrm-help-transient ()
   "Help commands that I use. A subset of C-h with others thrown in."
   ["Help Commands"
