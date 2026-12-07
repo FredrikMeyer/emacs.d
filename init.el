@@ -337,6 +337,18 @@
 (use-package htmlize :ensure t
   :commands (htmlize-file htmlize-buffer))
 
+;; https://xenodium.com/actionable-urls-in-emacs-buffers
+(use-package goto-addr
+  :hook ((compilation-mode . goto-address-mode)
+         (prog-mode . goto-address-prog-mode)
+         (eshell-mode . goto-address-mode)
+         (shell-mode . goto-address-mode))
+  :bind (:map goto-address-highlight-keymap
+              ("<RET>" . goto-address-at-point)
+              ("M-<RET>" . newline))
+  :commands (goto-address-prog-mode
+             goto-address-mode))
+
 ;; https://emacs.stackexchange.com/a/42158/20796
 (use-package pixel-scroll
   :ensure nil
@@ -356,6 +368,10 @@
             :branch "main"
             :rev "newest")
   )
+
+
+(use-package org-contrib
+  :ensure t)
 
 (use-package org
   :defer t
@@ -920,7 +936,7 @@ current buffer, killing it."
   (projectile-enable-caching t)
   (projectile-create-missing-test-files t)
   (projectile-shell-backend 'ghostel)
-  (projectile-project-search-path '("~/code"))
+  (projectile-project-search-path '(("~/code" . 3) ))
   :config
   (add-to-list 'projectile-other-file-alist
                '("scala" "scala"))
@@ -1166,7 +1182,8 @@ current buffer, killing it."
                (("C-c n I" . org-roam-insert-immediate))))
   :config
   (setq org-roam-completion-everywhere t)
-  (org-roam-db-autosync-mode t)
+  (when (file-directory-p org-roam-directory)
+    (org-roam-db-autosync-mode t))
   ;; (require 'org-roam-protocol)
   )
 
@@ -1637,6 +1654,15 @@ when a TS file is opened, and only if a grammar is missing."
   :ensure t
   :commands (org-draw org-draw-edit org-draw-setup))
 
+;; https://github.com/joaotavora/yasnippet
+(use-package yasnippet
+  :ensure t
+  :hook (prog-mode . yas-minor-mode)
+  :hook (org-mode . yas-minor-mode)
+  :custom
+  (yas-snippet-dirs '("~/.emacs.d/snippets"))
+  )
+
 (use-package nand2tetris
   :mode ("\\.hdl\\'" . nand2tetris-mode)
   :ensure t)
@@ -1937,15 +1963,6 @@ when a TS file is opened, and only if a grammar is missing."
   :defer t
   :ensure t
   :hook (after-init . minions-mode))
-
-;; https://github.com/joaotavora/yasnippet
-(use-package yasnippet
-  :ensure t
-  :hook (prog-mode . yas-minor-mode)
-  :hook (org-mode . yas-minor-mode)
-  :custom
-  (yas-snippet-dirs '("~/.emacs.d/snippets"))
-  )
 
 (use-package yasnippet-snippets
   :ensure t
