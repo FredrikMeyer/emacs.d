@@ -1,3 +1,4 @@
+
 ;;; init.el --- My Emacs config -*- lexical-binding: t; -*-
 
 ;; Author: Fredrik Meyer
@@ -805,10 +806,11 @@ current buffer, killing it."
   (add-hook 'flycheck-mode-hook 'add-node-modules-path)
   (flycheck-add-mode 'javascript-eslint 'web-mode)
 
-  (require 'lsp-diagnostics)
-  (lsp-diagnostics-lsp-checker-if-needed)
-  (flycheck-add-next-checker 'lsp 'javascript-eslint)
-  (flycheck-add-next-checker 'lsp 'python-ruff)
+  (with-eval-after-load 'lsp-mode
+    (require 'lsp-diagnostics)
+    (lsp-diagnostics-lsp-checker-if-needed)
+    (flycheck-add-next-checker 'lsp 'javascript-eslint)
+    (flycheck-add-next-checker 'lsp 'python-ruff))
 
   (setq flycheck-eslint-args '("--cache"))
   (setq flycheck-html-tidy-executable "/usr/local/Cellar/tidy-html5/5.8.0/bin/tidy")
@@ -925,7 +927,7 @@ current buffer, killing it."
 
 ;; https://docs.projectile.mx/projectile/index.html
 (use-package projectile
-  :defer t
+  :demand t
   :ensure t
   :ensure-system-package fd
   :bind (:map projectile-mode-map
@@ -1182,8 +1184,12 @@ current buffer, killing it."
                (("C-c n I" . org-roam-insert-immediate))))
   :config
   (setq org-roam-completion-everywhere t)
-  (when (file-directory-p org-roam-directory)
-    (org-roam-db-autosync-mode t))
+  (if (file-directory-p org-roam-directory)
+      (org-roam-db-autosync-mode t)
+    (display-warning
+     'org-roam
+     (format "Org-roam autosync deferred: notes directory %s is missing. Restore your notes, then run M-x org-roam-db-autosync-mode."
+             (expand-file-name org-roam-directory))))
   ;; (require 'org-roam-protocol)
   )
 
@@ -1285,9 +1291,33 @@ current buffer, killing it."
 (use-package copilot
   :defer 10
   :ensure t
+  :preface
+  (defvar fm/copilot-server-warning-shown nil)
+
+  (defun fm/enable-copilot ()
+    "Enable Copilot outside internal and package installation buffers."
+    (unless (or (minibufferp)
+                (string-prefix-p " " (buffer-name))
+                (and buffer-file-name
+                     (not (file-remote-p buffer-file-name))
+                     (file-in-directory-p buffer-file-name package-user-dir)))
+      (require 'copilot)
+      (let ((server
+             (condition-case err
+                 (copilot-server-executable)
+               (error
+                (unless fm/copilot-server-warning-shown
+                  (setq fm/copilot-server-warning-shown t)
+                  (display-warning
+                   'copilot
+                   (format "Copilot disabled: %s. Run M-x copilot-install-server, then M-x copilot-mode."
+                           (error-message-string err))))
+                nil))))
+        (when server
+          (copilot-mode 1)))))
   :custom
   (copilot-idle-delay 1)
-  :hook (prog-mode . copilot-mode))
+  :hook (prog-mode . fm/enable-copilot))
 
 
 (use-package web-mode
@@ -1353,16 +1383,12 @@ Grammar install is done lazily here (not at startup) so it only runs
 when a TS file is opened, and only if a grammar is missing."
   (my/ensure-treesit-grammar 'typescript)
   (my/ensure-treesit-grammar 'tsx)
-  (if (executable-find "typescript-language-server")
-      (lsp-deferred)
-    (message "typescript-language-server not found; install with: npm i -g typescript-language-server typescript")))
+  (lsp-deferred))
 
 (defun my/start-javascript-lsp ()
   "Ensure the JavaScript tree-sitter grammar, then start its LSP server."
   (my/ensure-treesit-grammar 'javascript)
-  (if (executable-find "typescript-language-server")
-      (lsp-deferred)
-    (message "typescript-language-server not found; install with: npm i -g typescript-language-server typescript")))
+  (lsp-deferred))
 
 (defun my/disable-rainbow-delimiters-in-jsx ()
     (rainbow-delimiters-mode -1))
@@ -2262,6 +2288,7 @@ when a TS file is opened, and only if a grammar is missing."
   :ensure t
   :custom
   (consult-narrow-key "<")
+  (consult-ripgrep-args "rg --null --line-buffered --color=never --hidden --max-columns=1000 --path-separator / --smart-case --no-heading --with-filename --line-number --search-zip")
   :bind (("C-s" . consult-line)
          ("C-x b" . consult-buffer)
          ("M-g o" . consult-outline)
@@ -2288,8 +2315,8 @@ when a TS file is opened, and only if a grammar is missing."
 
 
 ;; (use-package cfn-lint)
-(use-package fm-clojure)
-(use-package fm-python)
+;;(use-package fm-clojure)
+;;(use-package fm-python)
 (use-package fm-diverse)
 (use-package fm-rust)
 ;; (use-package flycheck-ruff)
