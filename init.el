@@ -18,8 +18,6 @@
           (lambda () (setq gc-cons-threshold 134217728)))
 
 
-(add-to-list 'load-path "~/src/org-mode/lisp")
-
 (require 'package)
 
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
@@ -303,12 +301,10 @@
   (setopt ediff-window-setup-function 'ediff-setup-windows-plain)
   (setopt ediff-split-window-function 'split-window-horizontally))
 
-;; For some reason failed to install with use-package
-;; Had to do M-x package-install pinentry
-;; https://elpa.gnu.org/packages/pinentry.html
-(use-package pinentry
-  :ensure t
-  :hook (after-init . pinentry-start))
+(use-package epg
+  :custom
+  (epg-pinentry-mode 'loopback)
+  )
 
 (use-package mise
   :ensure t)
@@ -667,10 +663,6 @@ current buffer, killing it."
   :bind (("C-c C-w" . 'agent-shell)
          :map agent-shell-mode-map
          ("C-<tab>" . 'agent-shell-cycle-session-mode))
-  :ensure-system-package
-    ;; Add agent installation configs here
-    (
-     (claude-agent-acp . "npm install -g @agentclientprotocol/claude-agent-acp"))
     :hook (agent-shell . agent-shell-completion-mode)
     :config
     (setq agent-shell-github-acp-command
@@ -1655,7 +1647,14 @@ when a TS file is opened, and only if a grammar is missing."
 ;; https://github.com/vedang/pdf-tools?tab=readme-ov-file#features
 (use-package pdf-tools
   :ensure t
-  :mode "\\.pdf\\'"
+  :preface
+  (defun fm/pdf-tools-open ()
+    "Initialize PDF Tools when opening a PDF."
+    (require 'pdf-tools)
+    (pdf-tools-install)
+    (unless (derived-mode-p 'pdf-view-mode)
+      (doc-view-mode)))
+  :mode ("\\.pdf\\'" . fm/pdf-tools-open)
   :bind (:map pdf-view-mode-map
               ("C-s" . isearch-forward))
   :custom
@@ -1666,8 +1665,6 @@ when a TS file is opened, and only if a grammar is missing."
   ;; (define-key pdf-view-mode-map (kbd "t") 'pdf-annot-add-text-annotation)
   ;; (define-key pdf-view-mode-map (kbd "D") 'pdf-annot-delete)
   ;; (setq pdf-view-use-unicode-ligther nil)
-  ;; (pdf-tools-install)
-  (pdf-loader-install)
   )
 
 ;; https://github.com/org-noter/org-noter?tab=readme-ov-file

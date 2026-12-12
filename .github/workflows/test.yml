@@ -8,6 +8,14 @@ on:
 
 
 jobs:
+  fresh-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+    - name: Test a fresh installation
+      run: sh tests/fresh-install/run.sh
+
   build:
     strategy:
       matrix:

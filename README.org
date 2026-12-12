@@ -16,6 +16,21 @@ Current Emacs version:
 ** Dependencies
 
 - [[https://github.com/BurntSushi/ripgrep][ripgrep]]
+
+Claude support in agent-shell is optional. To use it, install Node.js and then
+install the Claude ACP adapter separately:
+
+#+begin_src shell
+npm install -g @agentclientprotocol/claude-agent-acp
+#+end_src
+
+** Fresh-install startup test
+
+Run =sh tests/fresh-install/run.sh= with Docker running. It starts Emacs in a
+new Linux home directory with only the configuration files and system packages
+in the test image. Emacs package installation needs network access. The test
+reports initialization errors and startup warnings; it does not test macOS
+integration, graphical behavior, external services, or every deferred package.
 ** Things that should be done
 
  - Write a list of all necessary external binaries (such as Python language server, `ag`, and so on)

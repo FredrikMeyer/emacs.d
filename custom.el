@@ -18,8 +18,8 @@
                 magit-gh marginalia mathjax mcp mermaid-mode minions mise modus-themes multiple-cursors nand2tetris
                 nand2tetris-mode nov nyan-mode ob-http orderless org-ai org-block-capf org-contrib org-download org-draw
                 org-modern org-noter org-rich-yank org-roam-ui org-super-agenda org-superstar orgtbl-aggregate
-                package-utils pandoc-mode pdf-tools peep-dired pfuture phi-search pinentry pkg-info popwin prettier-js
-                prodigy projectile py-autopep8 py-isort python-black python-pytest pyvenv racket-mode rainbow-delimiters
+                package-utils pandoc-mode pdf-tools peep-dired pfuture phi-search pkg-info popwin prettier-js prodigy
+                projectile py-autopep8 py-isort python-black python-pytest pyvenv racket-mode rainbow-delimiters
                 ready-player restclient rg rust-mode sbt-mode scala-ts-mode slime smart-hungry-delete smartparens
                 spacemacs-theme system-packages toc-org try undo-tree vertico virtualenvwrapper visual-fill-column
                 vterm-toggle web-mode whisper-api yasnippet-snippets))
