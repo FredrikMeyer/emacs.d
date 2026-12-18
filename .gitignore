@@ -117,5 +117,6 @@ org-roam.db
 agent/
 
 history
-projectile-frecency.eld
+projects.eld
 projectile-sessions/
+projectile-frecency.eld
